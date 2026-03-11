@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sponsor Dashboard - Mike Racing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .bg-animated {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+        }
+
+        .bg-animated::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 50% 50%, rgba(220, 38, 38, 0.1) 0%, transparent 50%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.8; }
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(220, 38, 38, 0.2);
+        }
+
+        nav {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #dc2626;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 120px 40px 80px;
+        }
+
+        .dashboard-header {
+            margin-bottom: 40px;
+        }
+
+        .dashboard-header h1 {
+            font-size: 48px;
+            font-weight: 900;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .dashboard-header p {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.05) 0%, rgba(249, 115, 22, 0.05) 100%);
+            border: 2px solid rgba(220, 38, 38, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(220, 38, 38, 0.4);
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            font-size: 32px;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-change {
+            font-size: 14px;
+            color: #10b981;
+            margin-top: 8px;
+        }
+
+        .stat-change.negative {
+            color: #ef4444;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .progress-section {
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.05) 0%, rgba(249, 115, 22, 0.05) 100%);
+            border: 2px solid rgba(220, 38, 38, 0.2);
+            border-radius: 24px;
+            padding: 40px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .progress-bar-container {
+            margin-bottom: 32px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .progress-label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .progress-percentage {
+            font-size: 14px;
+            font-weight: 700;
+            color: #dc2626;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #dc2626 0%, #f97316 100%);
+            border-radius: 10px;
+            transition: width 1s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .milestone-list {
+            list-style: none;
+        }
+
+        .milestone-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .milestone-item:last-child {
+            border-bottom: none;
+        }
+
+        .milestone-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .milestone-icon.completed {
+            background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
+        }
+
+        .milestone-icon.pending {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(220, 38, 38, 0.3);
+        }
+
+        .milestone-content {
+            flex: 1;
+        }
+
+        .milestone-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .milestone-date {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .tier-info {
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.05) 0%, rgba(249, 115, 22, 0.05) 100%);
+            border: 2px solid rgba(220, 38, 38, 0.2);
+            border-radius: 24px;
+            padding: 40px;
+            height: fit-content;
+        }
+
+        .tier-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .tier-icon-large {
+            font-size: 64px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .tier-name {
+            font-size: 28px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .tier-amount {
+            font-size: 40px;
+            font-weight: 900;
+            text-align: center;
+            background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 24px;
+        }
+
+        .benefits-list {
+            list-style: none;
+            margin-top: 24px;
+        }
+
+        .benefits-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+        }
+
+        .benefits-list li:last-child {
+            border-bottom: none;
+        }
+
+        .benefits-list li::before {
+            content: '✓';
+            color: #dc2626;
+            font-weight: 900;
+            font-size: 16px;
+        }
+
+        .payment-history {
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.05) 0%, rgba(249, 115, 22, 0.05) 100%);
+            border: 2px solid rgba(220, 38, 38, 0.2);
+            border-radius: 24px;
+            padding: 40px;
+        }
+
+        .payment-table {
+            width: 100%;
+            margin-top: 24px;
+            border-collapse: collapse;
+        }
+
+        .payment-table th {
+            text-align: left;
+            padding: 16px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .payment-table td {
+            padding: 20px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .payment-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .payment-status {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .payment-status.completed {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .payment-status.pending {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+
+        .action-btn {
+            padding: 14px 32px;
+            background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(220, 38, 38, 0.4);
+        }
+
+        .tier-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .tier-option {
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .tier-option:hover {
+            border-color: rgba(220, 38, 38, 0.5);
+        }
+
+        .tier-option.active {
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.2) 0%, rgba(249, 115, 22, 0.2) 100%);
+            border-color: #dc2626;
+        }
+
+        .tier-option-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .tier-option-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 100px 20px 60px;
+            }
+
+            .dashboard-header h1 {
+                font-size: 32px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .payment-table {
+                font-size: 14px;
+            }
+
+            .payment-table th,
+            .payment-table td {
+                padding: 12px 8px;
+            }
+
+            .tier-selector {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animated"></div>
+
+    <header>
+        <nav>
+            <div class="logo">🏎️ MIKE RACING</div>
+            <div class="nav-links">
+                <a href="#dashboard">Dashboard</a>
+                <a href="#progress">Progress</a>
+                <a href="#payments">Payments</a>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Welcome back, <span class="gradient-text" id="sponsorName">Partner</span>!</h1>
+            <p>Track your sponsorship journey and impact on our racing success</p>
+        </div>
+
+        <div class="tier-selector">
+            <div class="tier-option active" onclick="selectTier('Bronze', '🥉', 5000)">
+                <div class="tier-option-icon">🥉</div>
+                <div class="tier-option-name">Bronze</div>
+            </div>
+            <div class="tier-option" onclick="selectTier('Silver', '🥈', 15000)">
+                <div class="tier-option-icon">🥈</div>
+                <div class="tier-option-name">Silver</div>
+            </div>
+            <div class="tier-option" onclick="selectTier('Gold', '🥇', 35000)">
+                <div class="tier-option-icon">🥇</div>
+                <div class="tier-option-name">Gold</div>
+            </div>
+            <div class="tier-option" onclick="selectTier('Platinum', '💎', 75000)">
+                <div class="tier-option-icon">💎</div>
+                <div class="tier-option-name">Platinum</div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-icon">💰</span>
+                <div class="stat-label">Total Contributed</div>
+                <div class="stat-value" id="totalContributed">$5,000</div>
+                <div class="stat-change">100% of commitment</div>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-icon">📊</span>
+                <div class="stat-label">Season Progress</div>
+                <div class="stat-value" id="seasonProgress">45%</div>
+                <div class="stat-change">6 of 12 races completed</div>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-icon">🏆</span>
+                <div class="stat-label">Team Performance</div>
+                <div class="stat-value">3rd</div>
+                <div class="stat-change">↑ 2 positions from last season</div>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-icon">👀</span>
+                <div class="stat-label">Brand Impressions</div>
+                <div class="stat-value">2.4M</div>
+                <div class="stat-change">+127% vs last quarter</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="progress-section">
+                <h2 class="section-title">
+                    <span>📈</span> Sponsorship Progress
+                </h2>
+
+                <div class="progress-bar-container">
+                    <div class="progress-info">
+                        <span class="progress-label">Season Completion</span>
+                        <span class="progress-percentage" id="seasonPercentage">45%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="seasonBar" style="width: 45%"></div>
+                    </div>
+                </div>
+
+                <div class="progress-bar-container">
+                    <div class="progress-info">
+                        <span class="progress-label">Payment Status</span>
+                        <span class="progress-percentage" id="paymentPercentage">100%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="paymentBar" style="width: 100%"></div>
+                    </div>
+                </div>
+
+                <div class="progress-bar-container">
+                    <div class="progress-info">
+                        <span class="progress-label">Benefits Delivered</span>
+                        <span class="progress-percentage" id="benefitsPercentage">80%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="benefitsBar" style="width: 80%"></div>
+                    </div>
+                </div>
+
+                <h3 class="section-title" style="margin-top: 40px;">
+                    <span>🎯</span> Milestones
+                </h3>
+
+                <ul class="milestone-list">
+                    <li class="milestone-item">
+                        <div class="milestone-icon completed">✓</div>
+                        <div class="milestone-content">
+                            <div class="milestone-title">Sponsorship Agreement Signed</div>
+                            <div class="milestone-date">January 15, 2026</div>
+                        </div>
+                    </li>
+                    <li class="milestone-item">
+                        <div class="milestone-icon completed">✓</div>
+                        <div class="milestone-content">
+                            <div class="milestone-title">Logo Placement Completed</div>
+                            <div class="milestone-date">January 22, 2026</div>
+                        </div>
+                    </li>
+                    <li class="milestone-item">
+                        <div class="milestone-icon completed">✓</div>
+                        <div class="milestone-content">
+                            <div class="milestone-title">First Race Appearance</div>
+                            <div class="milestone-date">February 5, 2026</div>
+                        </div>
+                    </li>
+                    <li class="milestone-item">
+                        <div class="milestone-icon pending">⏳</div>
+                        <div class="milestone-content">
+                            <div class="milestone-title">Mid-Season Review Meeting</div>
+                            <div class="milestone-date">Scheduled: March 15, 2026</div>
+                        </div>
+                    </li>
+                    <li class="milestone-item">
+                        <div class="milestone-icon pending">⏳</div>
+                        <div class="milestone-content">
+                            <div class="milestone-title">Season Finale & Celebration</div>
+                            <div class="milestone-date">Expected: June 30, 2026</div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="tier-info">
+                <span class="tier-badge">YOUR TIER</span>
+                <div class="tier-icon-large" id="tierIcon">🥉</div>
+                <h3 class="tier-name" id="tierName">Bronze Sponsor</h3>
+                <div class="tier-amount" id="tierAmount">$5,000</div>
+                
+                <p style="color: rgba(255, 255, 255, 0.7); margin-bottom: 24px; text-align: center;">
+                    Thank you for being part of our racing family!
+                </p>
+
+                <h4 style="font-size: 16px; margin-bottom: 16px;">Your Benefits:</h4>
+                <ul class="benefits-list" id="benefitsList">
+                    <li>Logo on team website</li>
+                    <li>Social media mentions</li>
+                    <li>2 VIP race tickets</li>
+                    <li>Team newsletter feature</li>
+                    <li>Digital sponsorship certificate</li>
+                </ul>
+
+                <button class="action-btn" onclick="alert('Upgrade feature coming soon!')">
+                    Upgrade Sponsorship
+                </button>
+            </div>
+        </div>
+
+        <div class="payment-history">
+            <h2 class="section-title">
+                <span>💳</span> Payment History
+            </h2>
+
+            <table class="payment-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="paymentTableBody">
+                    <tr>
+                        <td>Jan 15, 2026</td>
+                        <td>Season Sponsorship - Q1 Payment</td>
+                        <td>$2,500</td>
+                        <td><span class="payment-status completed">Completed</span></td>
+                    </tr>
+                    <tr>
+                        <td>Jan 15, 2026</td>
+                        <td>Season Sponsorship - Q2 Payment</td>
+                        <td>$2,500</td>
+                        <td><span class="payment-status completed">Completed</span></td>
+                    </tr>
+                    <tr>
+                        <td>Mar 15, 2026</td>
+                        <td>Season Sponsorship - Q3 Payment</td>
+                        <td>$0</td>
+                        <td><span class="payment-status pending">Upcoming</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const tierData = {
+            Bronze: {
+                icon: '🥉',
+                amount: 5000,
+                benefits: [
+                    'Logo on team website',
+                    'Social media mentions',
+                    '2 VIP race tickets',
+                    'Team newsletter feature',
+                    'Digital sponsorship certificate'
+                ]
+            },
+            Silver: {
+                icon: '🥈',
+                amount: 15000,
+                benefits: [
+                    'Logo on race cars',
+                    'All Bronze benefits',
+                    '6 VIP race tickets',
+                    'Pit lane access',
+                    'Driver meet & greet',
+                    'Exclusive merch package'
+                ]
+            },
+            Gold: {
+                icon: '🥇',
+                amount: 35000,
+                benefits: [
+                    'Primary car placement',
+                    'All Silver benefits',
+                    '12 VIP race tickets',
+                    'Team hospitality suite',
+                    'Quarterly business reviews',
+                    'Co-branded content',
+                    'Private team events'
+                ]
+            },
+            Platinum: {
+                icon: '💎',
+                amount: 75000,
+                benefits: [
+                    'Title sponsorship rights',
+                    'All Gold benefits',
+                    '20 VIP race tickets',
+                    'Full car branding',
+                    'Board advisory position',
+                    'Strategy sessions with team',
+                    'Media partnership',
+                    'Custom activation programs'
+                ]
+            }
+        };
+
+        function selectTier(tierName, icon, amount) {
+            // Update active tier option
+            document.querySelectorAll('.tier-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+
+            // Update tier info
+            document.getElementById('tierIcon').textContent = tierData[tierName].icon;
+            document.getElementById('tierName').textContent = tierName + ' Sponsor';
+            document.getElementById('tierAmount').textContent = '$' + amount.toLocaleString();
+            document.getElementById('totalContributed').textContent = '$' + amount.toLocaleString();
+
+            // Update benefits list
+            const benefitsList = document.getElementById('benefitsList');
+            benefitsList.innerHTML = '';
+            tierData[tierName].benefits.forEach(benefit => {
+                const li = document.createElement('li');
+                li.textContent = benefit;
+                benefitsList.appendChild(li);
+            });
+
+            // Update payment table based on tier
+            updatePaymentTable(amount);
+        }
+
+        function updatePaymentTable(amount) {
+            const q1 = amount / 2;
+            const q2 = amount / 2;
+            
+            const paymentTableBody = document.getElementById('paymentTableBody');
+            paymentTableBody.innerHTML = `
+                <tr>
+                    <td>Jan 15, 2026</td>
+                    <td>Season Sponsorship - Initial Payment</td>
+                    <td>$${q1.toLocaleString()}</td>
+                    <td><span class="payment-status completed">Completed</span></td>
+                </tr>
+                <tr>
+                    <td>Jan 15, 2026</td>
+                    <td>Season Sponsorship - Final Payment</td>
+                    <td>$${q2.toLocaleString()}</td>
+                    <td><span class="payment-status completed">Completed</span></td>
+                </tr>
+                <tr>
+                    <td>Next Season</td>
+                    <td>Renewal Option</td>
+                    <td>$${amount.toLocaleString()}</td>
+                    <td><span class="payment-status pending">Available</span></td>
+                </tr>
+            `;
+        }
+
+        // Initialize with animation
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                document.getElementById('seasonBar').style.width = '45%';
+                document.getElementById('paymentBar').style.width = '100%';
+                document.getElementById('benefitsBar').style.width = '80%';
+            }, 300);
+        });
+    </script>
+</body>
+</html>
